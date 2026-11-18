@@ -1,35 +1,37 @@
 <div align="center">
 
+<img src="assets/invoiceiq-hero.png" alt="InvoiceIQ pixel-art product banner" width="100%">
+
 # InvoiceIQ
-### Intelligent Invoice Processing & Financial Workflow Platform
+### AI-Powered Invoice Processing & Management Platform
 
-**From unstructured invoices to validated, organized financial data.**
+**Extract · Validate · Reconcile · Analyze**
 
-![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=flat-square&logo=python)
-![FastAPI](https://img.shields.io/badge/FastAPI-API-009688?style=flat-square&logo=fastapi)
-![React](https://img.shields.io/badge/React-Frontend-61DAFB?style=flat-square&logo=react)
-![TypeScript](https://img.shields.io/badge/TypeScript-Frontend-3178C6?style=flat-square&logo=typescript)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Database-4169E1?style=flat-square&logo=postgresql)
-![Docker](https://img.shields.io/badge/Docker-Containerized-2496ED?style=flat-square&logo=docker)
-![Status](https://img.shields.io/badge/Status-Functional%20MVP-8A2BE2?style=flat-square)
+[Product Overview](#product-overview) · [Capabilities](#capabilities) · [Architecture](#architecture) · [Technology](#technology) · [Setup](#getting-started) · [Acquisition](#acquisition)
 
-[Product](#product) · [Capabilities](#capabilities) · [Architecture](#architecture) · [Technology](#technology) · [Getting Started](#getting-started) · [Acquisition](#acquisition)
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-API-009688?style=for-the-badge&logo=fastapi)
+![React](https://img.shields.io/badge/React-Frontend-61DAFB?style=for-the-badge&logo=react&logoColor=black)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Database-4169E1?style=for-the-badge&logo=postgresql)
+![Docker](https://img.shields.io/badge/Docker-Deployment-2496ED?style=for-the-badge&logo=docker)
+![MVP](https://img.shields.io/badge/Status-Functional%20MVP-8A2BE2?style=for-the-badge)
 
 </div>
 
 ---
 
-# Product
+<a id="product-overview"></a>
+## The product
 
-InvoiceIQ is a full-stack invoice processing and management platform designed to simplify the work that happens after a business receives an invoice.
+InvoiceIQ is a full-stack invoice processing and management platform designed to simplify the work that happens after a business receives an invoice. It combines document upload, OCR-based extraction, structured invoice data, validation, reconciliation workflows, supplier management, and reporting in one application.
 
-The platform combines document processing, OCR-based extraction, structured invoice data, validation, reconciliation workflows, supplier management, and reporting in one application.
+**The objective:** reduce repetitive invoice handling, make inconsistencies easier to identify, and give teams a more organized view of their invoice operations.
 
-**The goal:** reduce repetitive invoice handling, make inconsistencies easier to identify, and give businesses a more organized view of their invoice operations.
+> **Product status:** Functional MVP / prototype. It is intended for demonstration, evaluation, acquisition, and further development; it is not represented as a production-hardened accounting system.
 
 <div align="center">
 
-| 📄 Process | 🛡️ Validate | 🔄 Reconcile | 📊 Analyze |
+| 📄 PROCESS | 🛡️ VALIDATE | 🔄 RECONCILE | 📊 ANALYZE |
 |:---:|:---:|:---:|:---:|
 | Extract invoice information | Check data consistency | Identify discrepancies | Review business information |
 
@@ -37,84 +39,49 @@ The platform combines document processing, OCR-based extraction, structured invo
 
 ---
 
-# Product Preview
+## Product preview
 
-> Add real screenshots or GIFs captured from the deployed application to the `assets/` directory.
+Add genuine screenshots captured from the running InvoiceIQ application to `assets/`. The image above is decorative branding artwork, not a screenshot of the live product.
 
-<table>
-<tr>
-<td width="50%" align="center">
+| Screen | What to show |
+|---|---|
+| **Dashboard** | Invoice overview, totals, status and analytics |
+| **Invoice processing** | Uploaded invoice alongside extracted fields |
+| **Validation** | Validation results and reconciliation review |
+| **Suppliers** | Supplier records and invoice history |
 
-### Dashboard
-
-<img src="assets/dashboard.png" alt="InvoiceIQ Dashboard" width="100%">
-
-*Invoice overview and analytics*
-
-</td>
-<td width="50%" align="center">
-
-### Invoice Processing
-
-<img src="assets/invoice-processing.png" alt="InvoiceIQ invoice processing" width="100%">
-
-*Invoice upload and extracted data*
-
-</td>
-</tr>
-<tr>
-<td width="50%" align="center">
-
-### Validation
-
-<img src="assets/validation.png" alt="InvoiceIQ validation" width="100%">
-
-*Validation and reconciliation workflow*
-
-</td>
-<td width="50%" align="center">
-
-### Supplier Management
-
-<img src="assets/suppliers.png" alt="InvoiceIQ suppliers" width="100%">
-
-*Supplier records and invoice history*
-
-</td>
-</tr>
-</table>
+*These are the four screenshots to add after capturing the real application. The decorative hero artwork above is not a live product screenshot.*
 
 ---
 
 <a id="capabilities"></a>
-# What is included
+## Capabilities
 
 <details open>
-<summary><strong>🧾 Invoice Processing</strong></summary>
+<summary><strong>🧾 Invoice intake and extraction</strong></summary>
 
-- Upload and process invoice documents
+- Upload invoice documents for processing
 - OCR-based text extraction
 - Structured invoice information extraction
 - Supplier and customer information handling
-- Invoice number and date handling
-- Line-item and amount processing
-- Review extracted information
+- Invoice number, date, line-item, and amount processing
+- Review and correction workflows
 
 </details>
 
 <details>
-<summary><strong>🛡️ Validation Engine</strong></summary>
+<summary><strong>🛡️ Validation and tax checks</strong></summary>
 
 - Invoice data consistency checks
 - GST-related validation logic
 - CGST, SGST, and IGST reconciliation rules
 - Tax and total consistency checks
-- Validation warnings for review
+- Validation warnings for manual review
 
 </details>
 
 <details>
-<summary><strong>🔄 Reconciliation & Duplicate Detection</strong></summary>
+<summary><strong>🔄 Reconciliation and duplicate detection</strong></summary>
 
 - Invoice reconciliation workflows
 - Duplicate invoice detection
@@ -125,15 +92,14 @@ The platform combines document processing, OCR-based extraction, structured invo
 </details>
 
 <details>
-<summary><strong>📊 Business Management</strong></summary>
+<summary><strong>📊 Business management</strong></summary>
 
 - Dashboard and analytics
 - Supplier management
 - Invoice history
 - Reporting and exports
 - Multi-organization support
-- Authentication
-- Role-based access control
+- Authentication and role-based access control
 
 </details>
 
@@ -150,7 +116,7 @@ The platform combines document processing, OCR-based extraction, structured invo
 
 ---
 
-# Why InvoiceIQ?
+## Why InvoiceIQ?
 
 | Business challenge | InvoiceIQ approach |
 |---|---|
@@ -164,27 +130,27 @@ The platform combines document processing, OCR-based extraction, structured invo
 ---
 
 <a id="architecture"></a>
-# Architecture
+## Architecture
 
 ```mermaid
 flowchart LR
     U[Business User] --> FE[React Web Application]
     FE --> API[FastAPI Backend]
-    API --> AUTH[Authentication & RBAC]
+    API --> AUTH[Authentication and RBAC]
     API --> DB[(PostgreSQL)]
     API --> UPLOAD[Invoice Upload]
-    UPLOAD --> OCR[OCR & Document Parsing]
+    UPLOAD --> OCR[OCR and Document Parsing]
     OCR --> EXTRACT[Structured Extraction]
     EXTRACT --> VALIDATE[Validation Engine]
-    VALIDATE --> RECON[Reconciliation & Duplicate Checks]
+    VALIDATE --> RECON[Reconciliation and Duplicate Checks]
     RECON --> REVIEW[Review Workflow]
-    REVIEW --> REPORTS[Dashboard & Reports]
+    REVIEW --> REPORTS[Dashboard and Reports]
 ```
 
 ---
 
 <a id="technology"></a>
-# Technology
+## Technology
 
 | Layer | Technology |
 |---|---|
@@ -200,88 +166,84 @@ flowchart LR
 
 ---
 
-# Engineering Highlights
+## Engineering highlights
 
-### Full-stack architecture
-Separate frontend and backend services with a structured API-based architecture.
+**Full-stack application:** Separate frontend and backend services connected through an API-based architecture.
 
-### Invoice processing pipeline
-Document upload, OCR, structured extraction, validation, and reconciliation workflows.
+**Invoice processing pipeline:** Document upload, OCR, structured extraction, validation, and reconciliation workflows.
 
-### Validation logic
-Rule-based checks for invoice data consistency and GST-related tax logic.
+**Validation logic:** Rule-based checks for invoice data consistency and GST-related tax logic.
 
-### Multi-organization foundation
-Organization-aware workflows, authentication, and role-based access control.
+**Organization foundation:** Organization-aware workflows, authentication, and role-based access control.
 
-### Containerized deployment
-Docker Compose setup designed to run application services together.
+**Containerized deployment:** Docker Compose configuration to run the application services together.
 
 ---
 
-# Repository
+## Repository structure
 
 ```text
 InvoiceIQ/
-├── backend/
-│   ├── API/
-│   ├── authentication/
-│   ├── invoice_processing/
-│   ├── validation/
-│   ├── reconciliation/
-│   └── ...
-├── frontend/
-│   ├── src/
-│   ├── components/
-│   ├── pages/
-│   └── ...
-├── scripts/
-├── docker-compose.yml
-├── .env.example
+├── backend/                 # FastAPI application
+├── frontend/                # React + TypeScript application
+├── scripts/                 # Utility and maintenance scripts
+├── docker-compose.yml       # Multi-service deployment
+├── .env.example             # Environment template
+├── assets/                  # README branding and product screenshots
 └── README.md
 ```
 
-*Update this illustrative structure to match the exact repository contents.*
+*Adjust this high-level tree to match the exact repository contents before publishing.*
 
 ---
 
 <a id="getting-started"></a>
-# Getting Started
+## Getting started
 
-## Requirements
+### Requirements
+
 - Git
 - Docker Desktop
 - Docker Compose
 
-### Clone
+### 1. Clone
+
 ```bash
-git clone https://github.com/YOUR_USERNAME/InvoiceIQ.git
+git clone https://github.com/Aneesh-kumar-89/InvoiceIQ.git
 cd InvoiceIQ
 ```
 
-### Environment
+### 2. Configure environment
+
 ```bash
 cp .env.example .env
 ```
+
 Configure the environment values required by your installation. Never commit real credentials, API keys, passwords, tokens, or production environment files.
 
-### Run
+### 3. Build and run
+
 ```bash
 docker compose up --build -d
 ```
 
-### Check services
+### 4. Check services
+
 ```bash
 docker compose ps
 ```
 
-### Access
-Check the port mappings in `docker-compose.yml`. Common local development addresses used by this project:
+### 5. Open the application
+
+Check the port mappings in `docker-compose.yml`. The local setup has commonly used these addresses:
 
 - Frontend: `http://localhost:8080`
 - Backend: `http://localhost:8000`
 
+The configured ports may differ by environment.
+
 ### Stop
+
 ```bash
 docker compose down
 ```
@@ -290,74 +252,62 @@ docker compose down
 
 ---
 
-# Testing
+## Testing
 
-Automated tests cover core application functionality. Run the backend tests using the project's configured test command, for example:
+Automated tests cover core application functionality. Run the test suite using the commands configured in the project; for a Python backend, a typical command is:
 
 ```bash
 pytest
 ```
 
-Results depend on environment configuration, dependencies, and available services.
+Test results depend on environment configuration, installed dependencies, and available services.
 
 ---
 
-# Project Status
+## Project status and roadmap
 
-<div align="center">
+**Current stage: Functional MVP / prototype.**
 
-### FUNCTIONAL MVP · PROTOTYPE
+Further development opportunities:
 
-</div>
-
-InvoiceIQ is a functioning development-stage product intended for demonstration, evaluation, acquisition, and further development.
-
-It is not represented as a fully production-hardened accounting platform.
-
-Further work may include:
-- Production security hardening
-- Deployment and monitoring
-- Additional invoice format support
-- Improved extraction accuracy
-- External AI-provider configuration and verification
-- Customer-specific customization
-- Additional integrations
+- [ ] Public cloud demo deployment
+- [ ] Production security hardening
+- [ ] Expanded invoice-format support
+- [ ] Improved OCR accuracy
+- [ ] External AI-provider configuration and verification
+- [ ] Monitoring, backups, and observability
+- [ ] Customer-specific integrations
+- [ ] Expanded analytics and reporting
 
 ---
 
 <a id="acquisition"></a>
-# Acquisition & Development Opportunities
+## Acquisition and development opportunities
 
-InvoiceIQ may be suitable for:
-- Software acquisition
-- Source-code acquisition
-- SaaS product development
-- Customization for a business
-- Integration into existing accounting or ERP workflows
-- Further development by a software team
+InvoiceIQ may be suitable for source-code acquisition, SaaS product development, business-specific customization, integration into existing accounting or ERP workflows, or further development by a software team.
 
-Commercial terms, source-code transfer, licensing, and support are subject to agreement.
+Commercial terms, source-code transfer, licensing, and support arrangements are subject to agreement.
 
 ---
 
-# Security
+## Security and demo notice
 
 - Never commit `.env` files or credentials.
 - Use environment variables for secrets.
-- Do not upload real financial documents to an unsecured demonstration environment.
-- External AI integrations require provider credentials and configuration.
-- Production deployment requires security review, backups, monitoring, and appropriate access controls.
+- Do not upload real financial documents to an unsecured demo environment.
+- External AI-provider integrations require provider credentials and configuration; credentials are not included in the repository.
+- Production use requires security review, testing, monitoring, backups, and appropriate access controls.
 
 ---
 
 <div align="center">
 
-## InvoiceIQ
+<img src="assets/invoiceiq-logo.svg" alt="InvoiceIQ logo" width="84">
 
-### Extract. Validate. Reconcile. Analyze.
+### InvoiceIQ
+**Extract. Validate. Reconcile. Analyze.**
 
-**Built by Aneesh Kumar**
-
-[GitHub](https://github.com/YOUR_USERNAME) · [Contact](mailto:YOUR_EMAIL)
+Built by Aneesh Kumar
 
 </div>
+```
