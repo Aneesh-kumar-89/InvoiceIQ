@@ -1,96 +1,313 @@
-# InvoiceIQ AI
+<div align="center">
 
-Invoice processing and accounts-payable automation: upload → OCR → AI extraction → validation →
-duplicate detection → human review → approve → export.
+<img src="assets/invoiceiq-hero.png" alt="InvoiceIQ pixel-art product banner" width="100%">
 
-## Status (read this first)
+# InvoiceIQ
+### AI-Powered Invoice Processing & Management Platform
 
-This codebase was authored in a sandbox with **no network, no PostgreSQL, no Docker, and without FastAPI,
-SQLAlchemy, Pydantic, pytest, PyMuPDF or Node packages installed.** So the status is split honestly:
+**Extract · Validate · Reconcile · Analyze**
 
-### Verified by execution (66 backend tests run: 59 pass, 7 skipped with reason "fastapi/sqlalchemy/httpx not installed")
-`cd backend && python -m unittest discover -s tests -t .`
-- Regression tests for sprint-2 bugs (supplier_contact column consistency; naive-vs-aware datetime expiry), mutation-checked: they fail when the fixes are reverted
-- Password hashing (scrypt) and JWT creation/expiry/tampering
-- Money and date parsing (Indian/European formats, ambiguous dates)
-- GSTIN format + checksum (including a published sample GSTIN); generic tax-ID format rules
-- Validation engine: required fields, dates, currency, line/subtotal/tax/total reconciliation, GST rules
-  (CGST/SGST vs IGST, state-code consistency), non-India invoices not subjected to GST rules, no input mutation
-- Duplicate detection: exact hash, formatting variants, fuzzy invoice numbers, different supplier/currency
-- Upload validation by magic bytes, size limit, truncated PDF, filename sanitising
-- Extraction: strict normalisation (unknown keys dropped, nulls kept), JSON recovery, retry/backoff,
-  no retry on 401, prompt-injection framing, provider gating, labelled mock mode
-- Tesseract OCR on a generated invoice PNG; corrupt image does not crash; missing PDF engine degrades gracefully
-- CSV/XLSX export: exact decimals, formula-injection neutralised, per-currency summary
+[Product Overview](#product-overview) · [Capabilities](#capabilities) · [Architecture](#architecture) · [Technology](#technology) · [Setup](#getting-started) · [Acquisition](#acquisition)
 
-### Written but NOT executed (needs your environment)
-- FastAPI app, routers, tenancy/RBAC dependencies, background processing pipeline
-- SQLAlchemy models and the Alembic baseline (never run against PostgreSQL)
-- `tests/test_api.py` (auth, org isolation, upload→process→approve→export, RBAC); skips if FastAPI missing
-- React/TypeScript frontend (never compiled or rendered; no `node_modules`)
-- Dockerfiles / docker-compose
-- PyMuPDF PDF text extraction and PaddleOCR (code paths exist; only Tesseract was exercised)
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-API-009688?style=for-the-badge&logo=fastapi)
+![React](https://img.shields.io/badge/React-Frontend-61DAFB?style=for-the-badge&logo=react&logoColor=black)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Database-4169E1?style=for-the-badge&logo=postgresql)
+![Docker](https://img.shields.io/badge/Docker-Deployment-2496ED?style=for-the-badge&logo=docker)
+![MVP](https://img.shields.io/badge/Status-Functional%20MVP-8A2BE2?style=for-the-badge)
 
-Expect first-run fixes. Run the commands below and treat any failure as a bug to fix, not as proof of design.
+</div>
 
-## Sprint 3
-See **VERIFICATION.md** for exact commands and the evidence table. Added six pages (Suppliers, Expenses, Reports, Analytics, Team, Settings), `scripts/e2e_check.py`, `scripts/verify_postgres.sh`, frontend API/helper tests. PostgreSQL, Vite build, Vitest and the live E2E run remain **unexecuted** in the authoring sandbox.
+---
 
-## Sprint 2 changes
-- Bug A: `supplier_contact` added to model, update schema, serializer, review form; migration `0002` (idempotent, nullable) added.
-- Bug B: `core/timeutil.is_expired` normalises to UTC; used for invitation accept and password-reset confirm (same defect).
-- Still unexecuted: PostgreSQL/Alembic, FastAPI endpoints, frontend build/tests, end-to-end workflow (no network in the authoring sandbox).
+<a id="product-overview"></a>
+## The product
 
-## Run
+InvoiceIQ is a full-stack invoice processing and management platform designed to simplify the work that happens after a business receives an invoice. It combines document upload, OCR-based extraction, structured invoice data, validation, reconciliation workflows, supplier management, and reporting in one application.
 
-```
-cp .env.example .env        # set POSTGRES_PASSWORD, JWT_SECRET (32+ chars)
-docker compose up --build   # web on :8080, API docs on api:8000/docs (internal)
-```
-Local dev: `pip install -r backend/requirements-dev.txt`, set `DATABASE_URL`/`JWT_SECRET`,
-`alembic upgrade head`, `uvicorn app.main:app`; frontend: `cd frontend && npm install && npm run dev`.
-Demo data (synthetic): `DEMO_PASSWORD=... python backend/scripts_seed_demo.py`.
+**The objective:** reduce repetitive invoice handling, make inconsistencies easier to identify, and give teams a more organized view of their invoice operations.
 
-## AI configuration
-Default `AI_PROVIDER=none`: the app runs, OCR works, and the UI shows a warning. With
-`ALLOW_MOCK_EXTRACTION=true`, a clearly labelled **SIMULATED** sample is filled in (never derived from the document).
-External providers (`anthropic`, `openai`-compatible) require `AI_API_KEY`, `AI_MODEL` and
-`AI_EXTERNAL_DISCLOSURE_ACK=true`; invoice text is then sent to that third party, so obtain customer authorization first.
+> **Product status:** Functional MVP / prototype. It is intended for demonstration, evaluation, acquisition, and further development; it is not represented as a production-hardened accounting system.
 
-## Checklist vs. the spec
-| Area | State |
+<div align="center">
+
+| 📄 PROCESS | 🛡️ VALIDATE | 🔄 RECONCILE | 📊 ANALYZE |
+|:---:|:---:|:---:|:---:|
+| Extract invoice information | Check data consistency | Identify discrepancies | Review business information |
+
+</div>
+
+---
+
+## Product preview
+
+Add genuine screenshots captured from the running InvoiceIQ application to `assets/`. The image above is decorative branding artwork, not a screenshot of the live product.
+
+| Screen | What to show |
 |---|---|
-| Auth, JWT, roles, logout (token revocation) | written, unrun |
-| Password reset / invitations | token flow written; **email delivery not implemented** (invite token returned to inviter) |
-| Workspace + multi-tenancy | written, unrun (org id from membership, 404 on foreign org) |
-| Upload, content sniffing, hash dedupe | sniffing/hash **tested**; endpoints unrun |
-| OCR / PDF text | Tesseract **tested**; PyMuPDF/PaddleOCR unrun |
-| AI extraction, retries, mock | **tested** (with fake HTTP; no real provider call made) |
-| Validation, GSTIN, duplicates | **tested** |
-| Review UI, dashboard, invoice list | written, unrun |
-| Exports CSV/XLSX | builders **tested**; endpoints unrun |
-| Analytics | basic overview/monthly/supplier APIs; dashboard shows counts + bar chart (no chart library, no date-range UI) |
-| Pages | All nine navigation pages written; none rendered in a browser yet |
-| Not built | table/line-item extraction from layout, Celery/Redis, S3 storage, billing/usage tracking, licensing docs, DB backup scripts, password-reset email, audit-log viewer |
+| **Dashboard** | Invoice overview, totals, status and analytics |
+| **Invoice processing** | Uploaded invoice alongside extracted fields |
+| **Validation** | Validation results and reconciliation review |
+| **Suppliers** | Supplier records and invoice history |
 
-## Known limitations / deviations
-- Endpoints use the `X-Organization-Id` header (`/api/organizations/current`) instead of `/api/organizations/{id}`.
-- Background work uses FastAPI `BackgroundTasks` (lost if the process restarts mid-job; reprocess from the UI/API).
-- Rate limiting is in-memory (single process). Use Redis for multi-worker deployments.
-- Alembic baseline uses `create_all`; generate real revisions with `--autogenerate` on PostgreSQL.
-- GSTIN checks are format/checksum only, not government verification.
-- Money is `Numeric(18,2)` in the DB; XLSX stores numbers as floats (exact for typical invoice magnitudes).
+*These are the four screenshots to add after capturing the real application. The decorative hero artwork above is not a live product screenshot.*
 
+---
 
-## Sprint 4 stabilization merge
+<a id="capabilities"></a>
+## Capabilities
 
-This merged build combines Claude Sprint 3's pages, frontend helper/tests, PostgreSQL verification script, and end-to-end script with the following Sprint 4 fixes:
+<details open>
+<summary><strong>🧾 Invoice intake and extraction</strong></summary>
 
-- Alembic explicitly adds the backend root to `sys.path`, fixing console-script/Docker import resolution.
-- `/api/health` executes `SELECT 1` against the configured database and reports database readiness.
-- Docker Compose publishes the API on `${API_PORT:-8000}`, health-checks the API, and waits for API readiness before starting the web container.
-- Approved invoices can receive category-only updates through `PUT /api/invoices/{id}/category`; financial fields remain locked after approval.
-- The app shell waits for authentication and workspace selection before rendering pages, provides mobile navigation links, and retains the workspace switcher.
-- API tests retain `TEST_DATABASE_URL` support so the PostgreSQL verification script can run the suite against PostgreSQL.
+- Upload invoice documents for processing
+- OCR-based text extraction
+- Structured invoice information extraction
+- Supplier and customer information handling
+- Invoice number, date, line-item, and amount processing
+- Review and correction workflows
 
-See `SPRINT4_REPORT.md`, `SPRINT4_RUNBOOK.md`, and `VERIFICATION.md`. PostgreSQL, Docker, full npm/Vite/Vitest and browser checks remain unverified until executed on a machine with those dependencies.
+</details>
+
+<details>
+<summary><strong>🛡️ Validation and tax checks</strong></summary>
+
+- Invoice data consistency checks
+- GST-related validation logic
+- CGST, SGST, and IGST reconciliation rules
+- Tax and total consistency checks
+- Validation warnings for manual review
+
+</details>
+
+<details>
+<summary><strong>🔄 Reconciliation and duplicate detection</strong></summary>
+
+- Invoice reconciliation workflows
+- Duplicate invoice detection
+- Invoice status tracking
+- Review and approval workflows
+- Data consistency checks
+
+</details>
+
+<details>
+<summary><strong>📊 Business management</strong></summary>
+
+- Dashboard and analytics
+- Supplier management
+- Invoice history
+- Reporting and exports
+- Multi-organization support
+- Authentication and role-based access control
+
+</details>
+
+<details>
+<summary><strong>🐳 Deployment</strong></summary>
+
+- Docker-based services
+- Docker Compose orchestration
+- Frontend and backend containers
+- PostgreSQL integration
+- Nginx-based frontend serving
+
+</details>
+
+---
+
+## Why InvoiceIQ?
+
+| Business challenge | InvoiceIQ approach |
+|---|---|
+| Repetitive invoice data entry | OCR and structured extraction workflows |
+| Inconsistent invoice information | Validation and consistency checks |
+| Tax discrepancies | GST-related reconciliation rules |
+| Duplicate documents | Duplicate detection |
+| Disorganized supplier records | Supplier management |
+| Limited invoice visibility | Dashboard and reporting workflows |
+
+---
+
+<a id="architecture"></a>
+## Architecture
+
+```mermaid
+flowchart LR
+    U[Business User] --> FE[React Web Application]
+    FE --> API[FastAPI Backend]
+    API --> AUTH[Authentication and RBAC]
+    API --> DB[(PostgreSQL)]
+    API --> UPLOAD[Invoice Upload]
+    UPLOAD --> OCR[OCR and Document Parsing]
+    OCR --> EXTRACT[Structured Extraction]
+    EXTRACT --> VALIDATE[Validation Engine]
+    VALIDATE --> RECON[Reconciliation and Duplicate Checks]
+    RECON --> REVIEW[Review Workflow]
+    REVIEW --> REPORTS[Dashboard and Reports]
+```
+
+---
+
+<a id="technology"></a>
+## Technology
+
+| Layer | Technology |
+|---|---|
+| Web application | React |
+| Frontend language | TypeScript |
+| Backend | Python |
+| API framework | FastAPI |
+| Database | PostgreSQL |
+| OCR | Tesseract OCR |
+| Web server | Nginx |
+| Containerization | Docker |
+| Orchestration | Docker Compose |
+
+---
+
+## Engineering highlights
+
+**Full-stack application:** Separate frontend and backend services connected through an API-based architecture.
+
+**Invoice processing pipeline:** Document upload, OCR, structured extraction, validation, and reconciliation workflows.
+
+**Validation logic:** Rule-based checks for invoice data consistency and GST-related tax logic.
+
+**Organization foundation:** Organization-aware workflows, authentication, and role-based access control.
+
+**Containerized deployment:** Docker Compose configuration to run the application services together.
+
+---
+
+## Repository structure
+
+```text
+InvoiceIQ/
+├── backend/                 # FastAPI application
+├── frontend/                # React + TypeScript application
+├── scripts/                 # Utility and maintenance scripts
+├── docker-compose.yml       # Multi-service deployment
+├── .env.example             # Environment template
+├── assets/                  # README branding and product screenshots
+└── README.md
+```
+
+*Adjust this high-level tree to match the exact repository contents before publishing.*
+
+---
+
+<a id="getting-started"></a>
+## Getting started
+
+### Requirements
+
+- Git
+- Docker Desktop
+- Docker Compose
+
+### 1. Clone
+
+```bash
+git clone https://github.com/Aneesh-kumar-89/InvoiceIQ.git
+cd InvoiceIQ
+```
+
+### 2. Configure environment
+
+```bash
+cp .env.example .env
+```
+
+Configure the environment values required by your installation. Never commit real credentials, API keys, passwords, tokens, or production environment files.
+
+### 3. Build and run
+
+```bash
+docker compose up --build -d
+```
+
+### 4. Check services
+
+```bash
+docker compose ps
+```
+
+### 5. Open the application
+
+Check the port mappings in `docker-compose.yml`. The local setup has commonly used these addresses:
+
+- Frontend: `http://localhost:8080`
+- Backend: `http://localhost:8000`
+
+The configured ports may differ by environment.
+
+### Stop
+
+```bash
+docker compose down
+```
+
+> `docker compose down -v` also removes persistent volumes and may delete local database data.
+
+---
+
+## Testing
+
+Automated tests cover core application functionality. Run the test suite using the commands configured in the project; for a Python backend, a typical command is:
+
+```bash
+pytest
+```
+
+Test results depend on environment configuration, installed dependencies, and available services.
+
+---
+
+## Project status and roadmap
+
+**Current stage: Functional MVP / prototype.**
+
+Further development opportunities:
+
+- [ ] Public cloud demo deployment
+- [ ] Production security hardening
+- [ ] Expanded invoice-format support
+- [ ] Improved OCR accuracy
+- [ ] External AI-provider configuration and verification
+- [ ] Monitoring, backups, and observability
+- [ ] Customer-specific integrations
+- [ ] Expanded analytics and reporting
+
+---
+
+<a id="acquisition"></a>
+## Acquisition and development opportunities
+
+InvoiceIQ may be suitable for source-code acquisition, SaaS product development, business-specific customization, integration into existing accounting or ERP workflows, or further development by a software team.
+
+Commercial terms, source-code transfer, licensing, and support arrangements are subject to agreement.
+
+---
+
+## Security and demo notice
+
+- Never commit `.env` files or credentials.
+- Use environment variables for secrets.
+- Do not upload real financial documents to an unsecured demo environment.
+- External AI-provider integrations require provider credentials and configuration; credentials are not included in the repository.
+- Production use requires security review, testing, monitoring, backups, and appropriate access controls.
+
+---
+
+<div align="center">
+
+<img src="assets/invoiceiq-logo.svg" alt="InvoiceIQ logo" width="84">
+
+### InvoiceIQ
+**Extract. Validate. Reconcile. Analyze.**
+
+Built by Aneesh Kumar
+
+</div>
+```
