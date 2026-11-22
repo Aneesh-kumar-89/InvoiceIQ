@@ -1,0 +1,27 @@
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { api } from "../api";
+import { ArrowUpRight, FileCheck2, FileClock, Files, Plus, RefreshCw, TrendingUp } from "lucide-react";
+
+const money = (v: any) => { if (v == null) return "—"; try { return Number(v).toLocaleString(undefined,{maximumFractionDigits:2}); } catch { return String(v); } };
+export default function Dashboard() {
+  const [o,setO]=useState<any>(null);const [m,setM]=useState<any[]>([]);const [err,setErr]=useState("");const [refreshing,setRefreshing]=useState(false);
+  const load=()=>{setRefreshing(true);Promise.all([api("/api/analytics/overview"),api("/api/analytics/monthly")]).then(([a,b])=>{setO(a);setM(b);setErr("");}).catch(e=>setErr(e.message)).finally(()=>setRefreshing(false));};
+  useEffect(()=>{load();},[]);
+  if(err&&!o)return <div className="dashboard-error"><h2>Unable to load dashboard</h2><p>{err}</p><button className="secondary-btn" onClick={load}><RefreshCw size={15}/>Retry</button></div>;
+  if(!o)return <div className="dashboard-loading"><span className="loader-ring"/>Loading dashboard…</div>;
+  const s=o.by_status||{};const statusRows=[{label:"Approved",value:s.approved||0,color:"#9a70ff"},{label:"Pending review",value:s.pending_review||0,color:"#f2b84b"},{label:"Failed",value:s.failed||0,color:"#fa7186"},{label:"Processing",value:s.processing||0,color:"#55c5db"}];const statusTotal=Math.max(1,statusRows.reduce((a,b)=>a+Number(b.value||0),0));let cumulative=0;const segments=statusRows.map(row=>{const start=cumulative;cumulative+=Number(row.value||0);return `${row.color} ${start/statusTotal*100}% ${cumulative/statusTotal*100}%`;}).join(", ");const max=Math.max(1,...m.map(x=>Number(x.count||0)));const currencyEntries=Object.entries(o.value_by_currency||{});
+  return <div className="dashboard-page">
+    <div className="dashboard-heading"><div><div className="eyebrow">OVERVIEW</div><h1>Dashboard</h1><p className="welcome-line">Here's what's happening with your invoices.</p></div><div className="heading-actions"><button className="secondary-btn" onClick={load} disabled={refreshing}><RefreshCw size={15} className={refreshing?"spin":""}/>Refresh</button><Link className="primary-btn" to="/upload"><Plus size={16}/>Upload invoice</Link></div></div>
+    <section className="metric-grid">
+      <article className="metric-card"><div className="metric-top"><span>Total invoices</span><div className="metric-icon violet"><Files size={18}/></div></div><div className="metric-value">{o.total_invoices??0}</div><div className="metric-foot"><span className="metric-sub">All invoices in workspace</span></div></article>
+      <article className="metric-card"><div className="metric-top"><span>Pending review</span><div className="metric-icon amber"><FileClock size={18}/></div></div><div className="metric-value">{s.pending_review??0}</div><div className="metric-foot"><span className="metric-sub">Needs your attention</span><Link to="/invoices" className="metric-link">Review <ArrowUpRight size={13}/></Link></div></article>
+      <article className="metric-card"><div className="metric-top"><span>Approved invoices</span><div className="metric-icon green"><FileCheck2 size={18}/></div></div><div className="metric-value">{s.approved??0}</div><div className="metric-foot"><span className="metric-sub">Successfully approved</span></div></article>
+    </section>
+    <section className="chart-grid"><article className="panel trend-panel"><div className="panel-heading"><div><h2>Invoice trend</h2><p>Monthly invoice volume</p></div><span className="panel-pill"><TrendingUp size={14}/>Activity</span></div>
+      {m.length===0?<div className="empty-chart">No dated invoices yet. Upload an invoice to start building your trend.</div>:<div className="bar-chart"><div className="y-axis"><span>{max}</span><span>{Math.round(max*.66)}</span><span>{Math.round(max*.33)}</span><span>0</span></div><div className="chart-bars">{m.map((x,i)=><div className="bar-group" key={x.month}><div className="bar-track"><div className={`chart-bar ${i===m.length-1?"highlight":""}`} style={{height:`${Math.max(3,Number(x.count)/max*100)}%`}} title={`${x.count} invoices`}/></div><span className="bar-label">{x.month}</span></div>)}</div></div>}
+    </article><article className="panel status-panel"><div className="panel-heading"><div><h2>Invoice status</h2><p>Distribution by status</p></div></div><div className="status-content"><div className="donut-wrap"><div className="status-donut" style={{background:`conic-gradient(${segments||"#28263b 0 100%"})`}}><div className="donut-hole"><strong>{statusRows.reduce((a,b)=>a+Number(b.value||0),0)}</strong><span>Invoices</span></div></div></div><div className="status-legend">{statusRows.map(row=><div className="legend-row" key={row.label}><span className="legend-dot" style={{background:row.color}}/><span>{row.label}</span><strong>{row.value}</strong></div>)}</div></div></article></section>
+    <section className="panel currency-panel"><div className="panel-heading"><div><h2>Invoice value by currency</h2><p>Totals are kept separate by currency</p></div></div>{currencyEntries.length===0?<p className="currency-empty">No invoice totals available yet.</p>:<div className="currency-list">{currencyEntries.map(([c,v])=><div className="currency-item" key={c}><span className="currency-code">{c}</span><strong>{money(v)}</strong></div>)}</div>}</section>
+    {err&&<div className="inline-error" role="alert">Refresh failed: {err}</div>}
+  </div>;
+}

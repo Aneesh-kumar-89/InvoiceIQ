@@ -1,0 +1,14 @@
+fastapi>=0.110
+uvicorn[standard]>=0.29
+sqlalchemy>=2.0
+alembic>=1.13
+psycopg[binary]>=3.1
+pydantic[email]>=2.6
+python-multipart>=0.0.9
+PyJWT>=2.7
+PyMuPDF>=1.24
+pillow>=10
+pytesseract>=0.3.10
+openpyxl>=3.1
+# Optional (heavier; preferred OCR engine when installed): paddlepaddle, paddleocr
+# Optional (production): celery, redis, boto3

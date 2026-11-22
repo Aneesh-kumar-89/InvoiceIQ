@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+**/node_modules/
+**/dist/
+**/.vite/
+__pycache__/
+*.pyc
+frontend_backup*/
+*-backup/
+customer-fix-backup*/
+*.log
+
+InvoiceIQ_PowerShell_Log_*.txt
+
+*.backup
+*.pre-gemini*
