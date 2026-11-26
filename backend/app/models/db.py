@@ -209,3 +209,57 @@ class ProcessingJob(OrgOwned, Base):
     stage: Mapped[str | None] = mapped_column(String(40), nullable=True)
     error: Mapped[str | None] = mapped_column(Text, nullable=True)
     attempts: Mapped[int] = mapped_column(Integer, default=0)
+
+
+class SalesInvoice(OrgOwned, Base):
+    """Outgoing invoices created by a workspace; deliberately separate from uploaded purchase invoices."""
+    __tablename__ = "sales_invoices"
+    __table_args__ = (UniqueConstraint("organization_id", "invoice_number", name="uq_sales_invoice_org_number"),)
+    invoice_number: Mapped[str] = mapped_column(String(100))
+    invoice_date: Mapped[datetime] = mapped_column(Date)
+    due_date: Mapped[datetime | None] = mapped_column(Date, nullable=True)
+    currency: Mapped[str] = mapped_column(String(3), default="INR")
+    seller_name: Mapped[str] = mapped_column(String(300))
+    seller_address: Mapped[str | None] = mapped_column(Text, nullable=True)
+    seller_email: Mapped[str | None] = mapped_column(String(320), nullable=True)
+    seller_phone: Mapped[str | None] = mapped_column(String(50), nullable=True)
+    seller_tax_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    seller_gstin: Mapped[str | None] = mapped_column(String(15), nullable=True)
+    seller_country: Mapped[str] = mapped_column(String(2), default="IN")
+    seller_state_code: Mapped[str | None] = mapped_column(String(2), nullable=True)
+    customer_name: Mapped[str] = mapped_column(String(300))
+    customer_address: Mapped[str | None] = mapped_column(Text, nullable=True)
+    customer_email: Mapped[str | None] = mapped_column(String(320), nullable=True)
+    customer_tax_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    customer_gstin: Mapped[str | None] = mapped_column(String(15), nullable=True)
+    customer_country: Mapped[str] = mapped_column(String(2), default="IN")
+    customer_state_code: Mapped[str | None] = mapped_column(String(2), nullable=True)
+    tax_mode: Mapped[str] = mapped_column(String(24), default="india_gst")
+    tax_label: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    subtotal: Mapped[float] = mapped_column(Money, default=0)
+    discount: Mapped[float] = mapped_column(Money, default=0)
+    taxable_amount: Mapped[float] = mapped_column(Money, default=0)
+    cgst: Mapped[float] = mapped_column(Money, default=0)
+    sgst: Mapped[float] = mapped_column(Money, default=0)
+    igst: Mapped[float] = mapped_column(Money, default=0)
+    other_tax: Mapped[float] = mapped_column(Money, default=0)
+    total_tax: Mapped[float] = mapped_column(Money, default=0)
+    total_amount: Mapped[float] = mapped_column(Money, default=0)
+    notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    line_items = relationship("SalesInvoiceLineItem", cascade="all, delete-orphan",
+                              order_by="SalesInvoiceLineItem.position")
+
+
+class SalesInvoiceLineItem(OrgOwned, Base):
+    __tablename__ = "sales_invoice_line_items"
+    invoice_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("sales_invoices.id", ondelete="CASCADE"), index=True)
+    position: Mapped[int] = mapped_column(Integer, default=0)
+    description: Mapped[str] = mapped_column(Text)
+    quantity: Mapped[float] = mapped_column(Numeric(18, 4))
+    unit: Mapped[str | None] = mapped_column(String(30), nullable=True)
+    unit_price: Mapped[float] = mapped_column(Numeric(18, 4))
+    discount: Mapped[float] = mapped_column(Money, default=0)
+    tax_rate: Mapped[float] = mapped_column(Numeric(7, 3), default=0)
+    taxable_amount: Mapped[float] = mapped_column(Money, default=0)
+    tax_amount: Mapped[float] = mapped_column(Money, default=0)
+    line_total: Mapped[float] = mapped_column(Money, default=0)

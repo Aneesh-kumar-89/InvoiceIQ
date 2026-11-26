@@ -12,3 +12,4 @@ pytesseract>=0.3.10
 openpyxl>=3.1
 # Optional (heavier; preferred OCR engine when installed): paddlepaddle, paddleocr
 # Optional (production): celery, redis, boto3
+reportlab>=4.2,<5

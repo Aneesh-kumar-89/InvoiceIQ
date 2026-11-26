@@ -13,8 +13,9 @@ import Reports from "./pages/Reports";
 import Analytics from "./pages/Analytics";
 import Team from "./pages/Team";
 import Settings from "./pages/Settings";
+import CreateInvoice from "./pages/CreateInvoice";
 
-const NAV: [string, string, any][] = [["/", "Dashboard", LayoutDashboard], ["/invoices", "Invoices", FileText], ["/upload", "Upload Invoice", FileUp],
+const NAV: [string, string, any][] = [["/", "Dashboard", LayoutDashboard], ["/invoices", "Invoices", FileText], ["/upload", "Upload Invoice", FileUp], ["/create-invoice", "Create Invoice", Receipt],
   ["/suppliers", "Suppliers", Building2], ["/expenses", "Expenses", Receipt], ["/reports", "Reports", FileSpreadsheet],
   ["/analytics", "Analytics", BarChart3], ["/team", "Team", Users], ["/settings", "Settings", Cog]];
 
@@ -36,4 +37,4 @@ function Shell() {
   </div>;
 }
 function CreateWorkspace({ onDone }: { onDone: () => void }) { const [name,setName]=useState("");const [country,setCountry]=useState("IN");const [currency,setCurrency]=useState("INR");const [err,setErr]=useState("");return <div className="workspace-create"><h1>Create your workspace</h1><p>Keep invoices organized by business.</p><input placeholder="Business name" value={name} onChange={e=>setName(e.target.value)}/><div className="create-row"><select value={country} onChange={e=>setCountry(e.target.value)}>{["IN","US","GB","DE","FR"].map(c=><option key={c}>{c}</option>)}</select><select value={currency} onChange={e=>setCurrency(e.target.value)}>{["INR","USD","EUR","GBP"].map(c=><option key={c}>{c}</option>)}</select></div>{err&&<p className="error-text">{err}</p>}<button className="primary-btn" disabled={!name.trim()} onClick={async()=>{try{const o=await api("/api/organizations",{method:"POST",json:{name,country,currency}});setOrg(o.id);onDone();}catch(e:any){setErr(e.message);}}}>Create workspace</button></div>}
-export default function App(){return <Routes><Route path="/login" element={<Login/>}/><Route element={<Shell/>}><Route index element={<Dashboard/>}/><Route path="invoices" element={<Invoices/>}/><Route path="upload" element={<Upload/>}/><Route path="invoices/:id" element={<Review/>}/><Route path="suppliers" element={<Suppliers/>}/><Route path="expenses" element={<Expenses/>}/><Route path="reports" element={<Reports/>}/><Route path="analytics" element={<Analytics/>}/><Route path="team" element={<Team/>}/><Route path="settings" element={<Settings/>}/></Route></Routes>}
+export default function App(){return <Routes><Route path="/login" element={<Login/>}/><Route element={<Shell/>}><Route index element={<Dashboard/>}/><Route path="invoices" element={<Invoices/>}/><Route path="upload" element={<Upload/>}/><Route path="create-invoice" element={<CreateInvoice/>}/><Route path="invoices/:id" element={<Review/>}/><Route path="suppliers" element={<Suppliers/>}/><Route path="expenses" element={<Expenses/>}/><Route path="reports" element={<Reports/>}/><Route path="analytics" element={<Analytics/>}/><Route path="team" element={<Team/>}/><Route path="settings" element={<Settings/>}/></Route></Routes>}

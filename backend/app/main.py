@@ -8,7 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
-from .api import auth, invoices, orgs, reports
+from .api import auth, invoices, orgs, reports, sales_invoices
 from .core.config import get_settings
 from .core.db import get_engine
 
@@ -43,7 +43,7 @@ async def unhandled(request: Request, exc: Exception):
     return JSONResponse({"detail": "Internal server error"}, status_code=500)
 
 
-for r in (auth.router, orgs.router, invoices.router, reports.router):
+for r in (auth.router, orgs.router, invoices.router, reports.router, sales_invoices.router):
     app.include_router(r)
 
 
