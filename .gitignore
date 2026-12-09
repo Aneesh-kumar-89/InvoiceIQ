@@ -15,3 +15,8 @@ InvoiceIQ_PowerShell_Log_*.txt
 
 *.backup
 *.pre-gemini*
+InvoiceIQ_Source_Audit_Report.md
+SPRINT4_MERGED_REPORT.md
+SPRINT4_REPORT.md
+SPRINT4_RUNBOOK.md
+VERIFICATION.md
